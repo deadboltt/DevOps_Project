@@ -22,11 +22,14 @@ spec:
         app: gitops-microservice
         tier: api
     spec:
+      automountServiceAccountToken: false
       # Pod-level security context: Non-root execution
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
         fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: microservice
           image: ghcr.io/deadboltt/devops_project:ebaaba9
@@ -37,7 +40,10 @@ spec:
           # Container-level security context
           securityContext:
             allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
           # Resource requests and limits prevent noisy neighbor CPU/RAM starvation
           resources:
             requests:

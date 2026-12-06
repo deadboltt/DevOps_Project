@@ -13,6 +13,8 @@ resource "aws_eks_cluster" "main" {
     subnet_ids              = concat(aws_subnet.public[*].id, aws_subnet.private[*].id)
     endpoint_private_access = true
     endpoint_public_access  = true
+    # Restrict via terraform.tfvars (e.g. ["<your-ip>/32"]) in production
+    public_access_cidrs     = var.cluster_endpoint_public_access_cidrs
   }
 
   # Control Plane Logging for Audit & Security

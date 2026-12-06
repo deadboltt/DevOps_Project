@@ -3,6 +3,7 @@ const client = require('prom-client');
 const os = require('os');
 
 const app = express();
+app.disable('x-powered-by');
 const PORT = process.env.PORT || 3000;
 const APP_VERSION = process.env.APP_VERSION || '1.0.0';
 const ENVIRONMENT = process.env.ENVIRONMENT || 'development';
@@ -99,7 +100,8 @@ app.get('/metrics', async (req, res) => {
     res.set('Content-Type', client.register.contentType);
     res.end(await client.register.metrics());
   } catch (err) {
-    res.status(500).end(err.message);
+    console.error('Failed to collect Prometheus metrics:', err);
+    res.status(500).end('Internal Server Error');
   }
 });
 

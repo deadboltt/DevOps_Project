@@ -3,9 +3,11 @@
 # =============================================================================
 
 # Ensure Helm is discoverable in PATH even if terminal session was not restarted
-$helmPath = "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\Helm.Helm_Microsoft.Winget.Source_8wekyb3d8bbwe\windows-amd64"
-if (Test-Path $helmPath) {
-    $env:Path = "$helmPath;$env:Path"
+if (-not (Get-Command helm -ErrorAction SilentlyContinue)) {
+    $helmExe = Get-ChildItem -Path "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\Helm.Helm*" -Filter "helm.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($helmExe) {
+        $env:Path = "$($helmExe.DirectoryName);$env:Path"
+    }
 }
 
 Write-Host "======================================================" -ForegroundColor Cyan

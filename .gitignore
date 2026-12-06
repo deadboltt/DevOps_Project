@@ -4,24 +4,48 @@
 *.tfstate.*
 *.tfvars
 !*.tfvars.example
+*.tfplan
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+crash.log
+crash.*.log
 .terraform.lock.hcl
 
-# AWS & Cloud Credentials
+# AWS & Cloud Credentials & Keys
 .aws/
 credentials
 *.pem
+*.key
+*.crt
+*.p12
+*.pfx
+*.jks
+*.ppk
+id_rsa*
+id_ed25519*
 
-# Kubernetes
+# Kubernetes & Secrets
 kubeconfig*
 *.kubeconfig
+.kube/
+*secret*.yaml
+*secret*.yml
+*secret*.json
+secrets/
 
 # Node / App
 node_modules/
 npm-debug.log*
+coverage/
 dist/
 build/
+.npmrc
 .env
 .env.local
+.env.*
+!.env.example
 
 # OS & IDE
 .DS_Store

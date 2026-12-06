@@ -3,9 +3,11 @@
 # =============================================================================
 
 # Ensure Helm is discoverable in PATH even if terminal session was not restarted
-$helmPath = "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\Helm.Helm_Microsoft.Winget.Source_8wekyb3d8bbwe\windows-amd64"
-if (Test-Path $helmPath) {
-    $env:Path = "$helmPath;$env:Path"
+if (-not (Get-Command helm -ErrorAction SilentlyContinue)) {
+    $helmExe = Get-ChildItem -Path "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\Helm.Helm*" -Filter "helm.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($helmExe) {
+        $env:Path = "$($helmExe.DirectoryName);$env:Path"
+    }
 }
 
 Write-Host "======================================================" -ForegroundColor Cyan
@@ -39,7 +41,14 @@ kubectl apply -f "$PSScriptRoot\..\monitoring\prometheus-rules.yaml"
 kubectl apply -f "$PSScriptRoot\..\monitoring\alertmanager-config.yaml"
 kubectl apply -f "$PSScriptRoot\..\monitoring\dashboard-configmap.yaml"
 
-# 4. Display Access Instructions
+# 4. Extract Grafana Admin Password and Display Access Instructions
+$grafanaPassB64 = kubectl -n monitoring get secret prometheus-grafana -o jsonpath="{.data.admin-password}" 2>$null
+$grafanaPass = if ($grafanaPassB64) {
+    [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String($grafanaPassB64))
+} else {
+    "<retrieve with: kubectl -n monitoring get secret prometheus-grafana -o jsonpath='{.data.admin-password}'>"
+}
+
 Write-Host ""
 Write-Host "======================================================" -ForegroundColor Green
 Write-Host " [SUCCESS] Observability Stack Successfully Deployed!" -ForegroundColor Green
@@ -49,7 +58,7 @@ Write-Host "To access Grafana Dashboards:" -ForegroundColor Cyan
 Write-Host "  Command:  kubectl port-forward -n monitoring svc/prometheus-grafana 3001:80" -ForegroundColor White
 Write-Host "  URL:      http://localhost:3001" -ForegroundColor Yellow
 Write-Host "  User:     admin" -ForegroundColor Yellow
-Write-Host "  Pass:     <from prometheus-grafana secret>" -ForegroundColor Yellow
+Write-Host "  Pass:     $grafanaPass" -ForegroundColor Yellow
 Write-Host ""
 Write-Host "To access Prometheus Query UI:" -ForegroundColor Cyan
 Write-Host "  Command:  kubectl port-forward -n monitoring svc/prometheus-kube-prometheus-prometheus 9090:9090" -ForegroundColor White

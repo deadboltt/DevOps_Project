@@ -31,7 +31,12 @@ prometheus:
 # 3. Grafana Settings
 grafana:
   enabled: true
-  # adminPassword omitted (auto-generated in prometheus-grafana Secret)
+  # Do not hardcode adminPassword in Git. Helm auto-generates a random password
+  # in the 'prometheus-grafana' Secret, or you can bind a pre-created Secret:
+  # admin:
+  #   existingSecret: grafana-admin-credentials
+  #   userKey: admin-user
+  #   passwordKey: admin-password
   service:
     type: ClusterIP      # Accessible via kubectl port-forward or Ingress
   sidecar:

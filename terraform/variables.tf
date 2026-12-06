@@ -22,6 +22,12 @@ variable "cluster_version" {
   default     = "1.30"
 }
 
+variable "cluster_endpoint_public_access_cidrs" {
+  description = "CIDR blocks permitted to access the EKS public API endpoint (restrict to trusted IPs in production terraform.tfvars)"
+  type        = list(string)
+  default     = ["0.0.0.0/0"]
+}
+
 variable "vpc_cidr" {
   description = "CIDR block for the custom VPC"
   type        = string
