@@ -32,7 +32,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: microservice
-          image: ghcr.io/deadboltt/devops_project:ebaaba9
+          image: ghcr.io/deadboltt/devops_project:e2d29d5
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
